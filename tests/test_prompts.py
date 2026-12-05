@@ -163,14 +163,15 @@ class LoadPromptTest(unittest.TestCase):
         """ Refuse a prompt file that is not there. """
         with self.assertRaises(InternalError) as raised:
             load_prompt("absent.md", self.prompts.path)
-        self.assertIn("prompt file missing", raised.exception.diagnostic)
+        self.assertIn("The prompt file could not be found at",
+                      raised.exception.diagnostic)
 
     def test_refuses_an_empty_prompt(self):
         """ Refuse an empty prompt rather than generate without one. """
         self.prompts.write("system.md", "   \n\n")
         with self.assertRaises(InternalError) as raised:
             load_prompt("system.md", self.prompts.path)
-        self.assertIn("prompt file empty", raised.exception.diagnostic)
+        self.assertIn("The prompt file is empty:", raised.exception.diagnostic)
 
     def test_refuses_a_prompt_that_is_not_valid_utf8(self):
         """ Refuse a prompt file whose bytes are not valid UTF-8. """

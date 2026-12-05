@@ -97,7 +97,7 @@ def _validate_prompt_contract(name: str, path: str, text: str) -> None:
     if name == SYSTEM_PROMPT:
         if found:
             raise InternalError(
-                "prompt file carries a placeholder: {0}".format(path))
+                "The prompt file at {0} contains a placeholder.".format(path))
         return
 
     counts: Dict[str, int] = {}
@@ -107,11 +107,13 @@ def _validate_prompt_contract(name: str, path: str, text: str) -> None:
     for placeholder in REQUIRED_USER_PLACEHOLDERS:
         if counts.pop(placeholder, 0) != 1:
             raise InternalError(
-                "prompt file placeholder count invalid: {0}".format(path))
+                "The prompt file at {0} must contain each required "
+                "placeholder exactly once.".format(path))
 
     if counts:
         raise InternalError(
-            "prompt file carries an unknown placeholder: {0}".format(path))
+            "The prompt file at {0} contains an unknown "
+            "placeholder.".format(path))
 
 
 def _new_boundary_id(*texts: str) -> str:
@@ -128,7 +130,8 @@ def _new_boundary_id(*texts: str) -> str:
         if all(candidate not in text for text in texts):
             return candidate
 
-    raise InternalError("prompt boundary collision")
+    raise InternalError(
+        "A collision-free prompt boundary could not be generated.")
 
 
 def _frame_input(label: str, text: str, boundary_id: str) -> str:
@@ -147,22 +150,25 @@ def load_prompt(name: str, prompt_dir: str) -> str:
             text = handle.read().strip()
     except FileNotFoundError:
         raise InternalError(
-            "prompt file missing: {0}".format(path)) from None
+            "The prompt file could not be found at {0}.".format(
+                path)) from None
     except UnicodeDecodeError:
         # Neither the invalid byte nor the source text belongs in a
         # diagnostic: what is useful is that the file is not UTF-8, and
         # which file it was.
         raise InternalError(
-            "prompt file is not valid UTF-8: {0}".format(path)) from None
+            "The prompt file at {0} is not valid UTF-8.".format(
+                path)) from None
     except OSError:
         raise InternalError(
-            "cannot read prompt file: {0}".format(path)) from None
+            "The prompt file at {0} cannot be read.".format(
+                path)) from None
 
     # An empty prompt file is refused rather than sent. A reply written
     # without the writing policy would look like any other reply, and
     # nothing downstream could tell that the policy never arrived.
     if not text:
-        raise InternalError("prompt file empty: {0}".format(path))
+        raise InternalError("The prompt file is empty: {0}.".format(path))
 
     _validate_prompt_contract(name, path, text)
     return text

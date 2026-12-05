@@ -118,7 +118,7 @@ class OpenAICompatibleProvider:
         try:
             from openai import DefaultHttpxClient, OpenAI
         except ImportError:
-            raise InternalError("openai package missing") from None
+            raise InternalError("The openai package is missing.") from None
 
         # base_url is passed unconditionally. An empty value would let
         # the SDK fall back to its own endpoint, which is the one thing
@@ -164,7 +164,7 @@ class OpenAICompatibleProvider:
             }
         else:
             raise InternalError(
-                "unknown output token parameter: {0}".format(
+                "The output token parameter '{0}' is not recognized.".format(
                     config.generation_output_token_parameter))
 
         # Sent only when configured, so that a model refusing the
@@ -187,7 +187,7 @@ class OpenAICompatibleProvider:
             pass
         else:
             raise InternalError(
-                "unknown response mode: {0}".format(
+                "The response mode '{0}' is not recognized.".format(
                     config.generation_response_mode))
 
         return request
@@ -300,7 +300,8 @@ class OpenAICompatibleProvider:
         """ Read the answer into the shape generator.py works with. """
         choices = getattr(response, "choices", None)
         if not choices:
-            raise InvalidResponseError("answer carries no choice")
+            raise InvalidResponseError(
+                "The response does not contain any choices.")
 
         choice = choices[0]
 
@@ -314,17 +315,19 @@ class OpenAICompatibleProvider:
         # stop.
         raw_finish_reason = getattr(choice, "finish_reason", None)
         if not isinstance(raw_finish_reason, str) or not raw_finish_reason.strip():
-            raise InvalidResponseError("answer carries no usable finish reason")
+            raise InvalidResponseError(
+                "The response does not contain a usable finish reason.")
         finish_reason = raw_finish_reason.strip()
 
         if finish_reason in TRUNCATED_REASONS:
             raise InvalidResponseError(
-                "output was cut off (finish_reason={0}); raise "
-                "MAX_OUTPUT_TOKENS".format(finish_reason))
+                "The response was truncated (finish_reason={0}). Increase "
+                "MAX_OUTPUT_TOKENS.".format(finish_reason))
 
         content = getattr(getattr(choice, "message", None), "content", None)
         if not isinstance(content, str) or not content.strip():
-            raise InvalidResponseError("answer carries no usable content")
+            raise InvalidResponseError(
+                "The response does not contain usable content.")
 
         usage = getattr(response, "usage", None)
         return CompletionResult(

@@ -116,7 +116,7 @@ def build_provider(config: Config) -> GenerationProvider:
     """
     loader = BACKENDS.get(config.generation_backend)
     if loader is None:
-        raise InternalError("unknown generation backend")
+        raise InternalError("The generation backend is not recognized.")
     return loader()()
 
 

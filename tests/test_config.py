@@ -281,7 +281,7 @@ class LoadConfigTest(unittest.TestCase):
                 with self.assertRaises(ConfigError) as refusal:
                     self.load(**{name: value})
                 self.assertIn(name, str(refusal.exception))
-                self.assertIn("expected a whole number",
+                self.assertIn("It must be a whole number.",
                               str(refusal.exception))
 
 

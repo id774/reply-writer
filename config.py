@@ -197,7 +197,9 @@ def _number(name: str, default: float) -> float:
     try:
         value = float(raw)
     except ValueError:
-        raise ConfigError("{0} must be a number, got '{1}'".format(name, raw))
+        raise ConfigError(
+            "{0} must be a number. The supplied value is '{1}'.".format(
+                name, raw))
     # 'nan' and 'inf' are numbers float() accepts and no setting can
     # use: a comparison against nan is false whichever way it is
     # written, so a limit checked below would pass one through to the
@@ -206,7 +208,7 @@ def _number(name: str, default: float) -> float:
     # instead of failing later as a bare arithmetic error.
     if not math.isfinite(value):
         raise ConfigError(
-            "{0} is '{1}'; expected a finite number.".format(name, raw))
+            "{0} is '{1}'. It must be a finite number.".format(name, raw))
     return value
 
 
@@ -220,7 +222,7 @@ def _whole(name: str, default: int, minimum: int) -> int:
         exact = Decimal(raw)
         if exact != exact.to_integral_value():
             raise ConfigError(
-                "{0} is '{1}'; expected a whole number.".format(name, raw))
+                "{0} is '{1}'. It must be a whole number.".format(name, raw))
         whole = int(exact)
     else:
         whole = int(value)
@@ -228,7 +230,7 @@ def _whole(name: str, default: int, minimum: int) -> int:
         expected = ("zero or a positive integer" if minimum == 0
                     else "an integer of {0} or more".format(minimum))
         raise ConfigError(
-            "{0} is {1}; expected {2}.".format(name, raw, expected))
+            "{0} is {1}. It must be {2}.".format(name, raw, expected))
     return whole
 
 
@@ -243,7 +245,7 @@ def _validate_timeout(value: float, raw) -> float:
     """
     if not math.isfinite(value) or value <= 0:
         raise ConfigError(
-            "GENERATION_TIMEOUT is {0}; expected a positive number.".format(
+            "GENERATION_TIMEOUT is {0}. It must be a positive number.".format(
                 raw))
     return value
 
@@ -262,7 +264,8 @@ def load_config() -> Config:
     response_mode = _text("GENERATION_RESPONSE_MODE", "prompt-json")
     if response_mode not in RESPONSE_MODES:
         raise ConfigError(
-            "GENERATION_RESPONSE_MODE is '{0}'; expected one of: {1}.".format(
+            "GENERATION_RESPONSE_MODE is '{0}'. It must be one of the "
+            "following values: {1}.".format(
                 response_mode, ", ".join(RESPONSE_MODES)))
 
     timeout = _validate_timeout(_number("GENERATION_TIMEOUT", 120.0),
@@ -272,8 +275,8 @@ def load_config() -> Config:
         "GENERATION_OUTPUT_TOKEN_PARAMETER", "max_tokens")
     if output_token_parameter not in OUTPUT_TOKEN_PARAMETERS:
         raise ConfigError(
-            "GENERATION_OUTPUT_TOKEN_PARAMETER is '{0}'; expected one of: "
-            "{1}.".format(
+            "GENERATION_OUTPUT_TOKEN_PARAMETER is '{0}'. It must be one of "
+            "the following values: {1}.".format(
                 output_token_parameter,
                 ", ".join(OUTPUT_TOKEN_PARAMETERS),
             ))
@@ -281,7 +284,7 @@ def load_config() -> Config:
     port = _whole("PORT", 8091, 1)
     if port > 65535:
         raise ConfigError(
-            "PORT is {0}; expected an integer of 1 to 65535.".format(port))
+            "PORT is {0}. It must be an integer from 1 to 65535.".format(port))
 
     return Config(
         generation_backend=_text("GENERATION_BACKEND", ""),
@@ -384,11 +387,13 @@ def validate_generation_config(config: Config) -> None:
     """
     if not config.generation_backend:
         raise ConfigError(
-            "GENERATION_BACKEND is required; expected: {0}.".format(
+            "GENERATION_BACKEND is required. Specify a supported value: "
+            "{0}.".format(
                 ", ".join(GENERATION_BACKENDS)))
     if config.generation_backend not in GENERATION_BACKENDS:
         raise ConfigError(
-            "GENERATION_BACKEND is '{0}'; expected: {1}.".format(
+            "GENERATION_BACKEND is '{0}'. Specify a supported value: "
+            "{1}.".format(
                 config.generation_backend, ", ".join(GENERATION_BACKENDS)))
 
     if not config.generation_api_token:
