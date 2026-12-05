@@ -5,7 +5,7 @@
 # reply_writer/generator.py: Generation core of reply-writer
 #
 #  Description:
-#  This module validates the input, assembles the messages, spends one
+#  This module validates the input, assembles the messages, makes one
 #  request through the configured provider, reads the JSON object out
 #  of the answer, validates it and returns a ReplyDraft. It knows
 #  nothing about HTTP, Flask, the SDK, the token or the base URL: the
@@ -187,7 +187,7 @@ def validate_input(message: str, direction: str, config: Config) -> None:
     """
     Refuse an input that must not reach the endpoint.
 
-    The limits are enforced before a request is spent rather than after
+    The limits are enforced before a request is made rather than after
     it, so that an input nobody would accept costs nothing.
 
     Args:

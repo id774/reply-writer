@@ -222,7 +222,7 @@ def main() -> int:
 
     # After the overrides, so that --model can stand in for a missing
     # GENERATION_MODEL, and before the message is read, so that a
-    # misconfiguration is reported without spending a request.
+    # misconfiguration is reported without making a request.
     try:
         validate_generation_config(config)
     except ConfigError as error:

@@ -76,7 +76,7 @@ class GenerationProvider(Protocol):
     """
     The interface generator.py depends on.
 
-    A provider turns a message list into a CompletionResult, spending
+    A provider turns a message list into a CompletionResult, making
     exactly one request, and raises the Upstream* errors of
     reply_writer.errors for a failure the user may be told about. It
     never inspects the JSON inside the answer: what a reply has to look

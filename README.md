@@ -253,7 +253,7 @@ model that rejects the parameter. `json-object` asks the API itself, with
 `response_format`.
 
 Neither mode falls back to the other. A configured mode that the endpoint does
-not support is an error, because retrying under the other would spend a second
+not support is an error, because retrying under the other would make a second
 request nobody asked for.
 
 A response is accepted only where the endpoint reports a usable, non-empty

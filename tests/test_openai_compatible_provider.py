@@ -40,13 +40,13 @@
 #  Test Cases:
 #    - Hand the token and the base URL to the SDK.
 #    - Pass the base URL even when it is empty, so the SDK never falls back.
-#    - Spend one request by default, with the configured timeout.
+#    - Make one request by default, with the configured timeout.
 #    - Send MAX_OUTPUT_TOKENS as max_tokens by default.
 #    - Send it as max_completion_tokens through extra_body when configured.
 #    - Ask for a JSON object under json-object mode.
 #    - Send no response format under prompt-json mode.
 #    - Refuse a hand-built Config carrying an unknown response mode before
-#      a request is spent.
+#      a request is made.
 #    - Send no temperature unless it is set, and send it when it is.
 #    - Never stream.
 #    - Hand the SDK an HTTP client that follows no redirect, and keep the
@@ -229,7 +229,7 @@ class FakeSDK:
     def _create(self, **request):
         """ Record the one request and answer it. """
         if self.request is not None:
-            raise AssertionError("more than one request was spent")
+            raise AssertionError("more than one request was made")
         self.request = request
         if self.redirect is not None:
             status, location = self.redirect
@@ -349,7 +349,7 @@ class RequestTest(ProviderTestCase):
                          {"max_completion_tokens": 2000})
 
     def test_refuses_an_unknown_output_token_parameter_before_a_request(self):
-        """ Refuse a hand-built Config before spending a request on it. """
+        """ Refuse a hand-built Config before making a request. """
         with mock.patch.object(PROVIDER_LOGGER, "error") as error_log:
             with self.assertRaises(InternalError) as raised:
                 self.complete(settings=config(
@@ -371,7 +371,7 @@ class RequestTest(ProviderTestCase):
 
     def test_refuses_an_unknown_response_mode_before_a_request(self):
         """
-        Refuse a hand-built Config before spending a request on it.
+        Refuse a hand-built Config before making a request.
 
         load_config() already refuses an unknown GENERATION_RESPONSE_MODE.
         This guards a Config built by hand from being read as prompt-json
@@ -632,7 +632,7 @@ class FailureTest(ProviderTestCase):
 
     def test_tries_no_second_endpoint(self):
         """
-        Spend one request on the configured route, whatever happened.
+        Make one request to the configured route, regardless of the outcome.
 
         A failure of the generation API is no reason to send private
         correspondence somewhere else. The stand-in raises on a second
