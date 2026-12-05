@@ -384,7 +384,7 @@ class RequestTest(ProviderTestCase):
                     generation_response_mode="automatic"))
         self.assertIsNone(self.sdk.request)
         error_log.assert_not_called()
-        self.assertIn("unknown response mode: automatic",
+        self.assertIn("The response mode 'automatic' is not recognized.",
                       raised.exception.diagnostic)
 
     def test_sends_a_temperature_only_when_it_is_set(self):
@@ -449,14 +449,14 @@ class ResultTest(ProviderTestCase):
         """ Refuse an answer carrying nothing to read. """
         self.refuse(FakeSDK(SimpleNamespace(choices=[], model="m", usage=None,
                                             id="")),
-                    "answer carries no choice")
+                    "The response does not contain any choices.")
 
     def test_refuses_an_unusable_content(self):
         """ Refuse an empty content and one of the wrong type. """
         self.refuse(FakeSDK(answer(content="   ")),
-                    "answer carries no usable content")
+                    "The response does not contain usable content.")
         self.refuse(FakeSDK(answer(content=None)),
-                    "answer carries no usable content")
+                    "The response does not contain usable content.")
 
     def test_refuses_an_answer_cut_off_by_the_limit(self):
         """
@@ -468,8 +468,8 @@ class ResultTest(ProviderTestCase):
         for reason in ("length", "max_tokens"):
             error = self.refuse(FakeSDK(answer(finish_reason=reason)))
             self.assertIn(
-                "output was cut off (finish_reason={0}); raise "
-                "MAX_OUTPUT_TOKENS".format(reason), error.diagnostic)
+                "The response was truncated (finish_reason={0}). Increase "
+                "MAX_OUTPUT_TOKENS.".format(reason), error.diagnostic)
 
     def test_refuses_a_missing_or_blank_finish_reason(self):
         """
@@ -481,12 +481,13 @@ class ResultTest(ProviderTestCase):
         """
         for finish_reason in (None, "", "   "):
             self.refuse(FakeSDK(answer(finish_reason=finish_reason)),
-                        "answer carries no usable finish reason")
+                        "The response does not contain a usable finish "
+                        "reason.")
 
     def test_refuses_a_non_string_finish_reason(self):
         """ Refuse a finish reason of the wrong type rather than coerce it. """
         self.refuse(FakeSDK(answer(finish_reason=404)),
-                    "answer carries no usable finish reason")
+                    "The response does not contain a usable finish reason.")
 
     def test_accepts_and_preserves_an_unknown_non_empty_finish_reason(self):
         """
@@ -510,13 +511,14 @@ class ResultTest(ProviderTestCase):
         """ Carry request metadata and the fixed reason, nothing else. """
         cases = (
             (SimpleNamespace(choices=[], model="m", usage=None, id="u"),
-             "answer carries no choice"),
+             "The response does not contain any choices."),
             (answer(finish_reason=None),
-             "answer carries no usable finish reason"),
-            (answer(content=""), "answer carries no usable content"),
+             "The response does not contain a usable finish reason."),
+            (answer(content=""),
+             "The response does not contain usable content."),
             (answer(finish_reason="length"),
-             "output was cut off (finish_reason=length); raise "
-             "MAX_OUTPUT_TOKENS"),
+             "The response was truncated (finish_reason=length). Increase "
+             "MAX_OUTPUT_TOKENS."),
         )
         for response, detail in cases:
             with self.subTest(detail=detail):
@@ -806,7 +808,7 @@ class ProviderSelectionTest(unittest.TestCase):
             with self.assertRaises(InternalError) as raised:
                 build_provider(config(generation_backend="unknown-backend"))
         self.assertEqual(raised.exception.diagnostic,
-                         "unknown generation backend")
+                         "The generation backend is not recognized.")
         error_log.assert_not_called()
 
 

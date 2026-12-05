@@ -385,7 +385,7 @@ class InvalidAnswerTest(GeneratorTestCase):
     def test_refuses_an_answer_that_is_not_json(self):
         """ Refuse prose where an object was asked for. """
         self.refuse("ご連絡ありがとうございます。",
-                    "answer is not readable as JSON")
+                    "The response could not be parsed as JSON.")
 
     def test_refuses_excessively_nested_json_as_invalid_response(self):
         """ Classify a RecursionError from deep nesting as unreadable JSON. """
@@ -393,17 +393,23 @@ class InvalidAnswerTest(GeneratorTestCase):
         # exhaust the C decoder's own limit on newer interpreters too.
         depth = max(sys.getrecursionlimit() + 100, 100000)
         content = "[" * depth + "0" + "]" * depth
-        error = self.refuse(content, "answer is not readable as JSON")
+        error = self.refuse(content,
+                            "The response could not be parsed as JSON.")
         self.assertEqual(error.status_code, 502)
-        self.assertEqual(error.diagnostic, "answer is not readable as JSON")
+        self.assertEqual(error.diagnostic,
+                         "The response could not be parsed as JSON.")
         self.assertNotIn("[[[", error.diagnostic)
         self.assertNotIn("recursion", error.diagnostic.lower())
         self.assertEqual(len(self.provider.calls), 1)
 
     def test_refuses_json_that_is_not_an_object(self):
         """ Refuse a list or a bare string. """
-        self.refuse('["a", "b"]', "answer is JSON but not an object")
-        self.refuse('"a reply"', "answer is JSON but not an object")
+        self.refuse('["a", "b"]',
+                    "The response contains valid JSON but is not a JSON "
+                    "object.")
+        self.refuse('"a reply"',
+                    "The response contains valid JSON but is not a JSON "
+                    "object.")
 
     def test_refuses_nonstandard_json_constants(self):
         """
@@ -419,7 +425,8 @@ class InvalidAnswerTest(GeneratorTestCase):
                 content = (
                     '{{"subject": null, "body": "reply", "extra": {0}}}'
                 ).format(constant)
-                error = self.refuse(content, "answer is not readable as JSON")
+                error = self.refuse(
+                    content, "The response could not be parsed as JSON.")
                 self.assertNotIn(constant, error.diagnostic)
 
     def test_refuses_a_nonstandard_json_constant_when_nested(self):
@@ -427,7 +434,7 @@ class InvalidAnswerTest(GeneratorTestCase):
         content = (
             '{"subject": null, "body": "reply", "meta": {"score": NaN}}'
         )
-        self.refuse(content, "answer is not readable as JSON")
+        self.refuse(content, "The response could not be parsed as JSON.")
 
     def test_keeps_accepting_standard_json_extra_fields(self):
         """
@@ -443,22 +450,24 @@ class InvalidAnswerTest(GeneratorTestCase):
 
     def test_refuses_an_answer_with_no_body(self):
         """ Refuse an answer missing the one required field. """
-        self.refuse(self.answer(subject=SUBJECT), "answer has no usable body")
+        self.refuse(self.answer(subject=SUBJECT),
+                    "The response does not contain a usable body.")
 
     def test_refuses_a_blank_body(self):
         """ Refuse a body that carries no reply. """
         self.refuse(self.answer(subject=None, body="   "),
-                    "answer has no usable body")
+                    "The response does not contain a usable body.")
 
     def test_refuses_a_body_that_is_not_a_string(self):
         """ Refuse a body of the wrong type rather than coerce it. """
         self.refuse(self.answer(subject=None, body=["a"]),
-                    "answer has no usable body")
+                    "The response does not contain a usable body.")
 
     def test_refuses_a_subject_that_is_neither_a_string_nor_null(self):
         """ Refuse a subject of the wrong type rather than coerce it. """
         self.refuse(self.answer(subject=["Re:"], body=REPLY),
-                    "answer subject is not a string or null")
+                    "The subject field in the response must be a string "
+                    "or null.")
 
     def test_unwraps_a_fenced_object_under_prompt_json(self):
         """ Accept a whole answer wrapped in one fence in that mode. """
@@ -493,7 +502,8 @@ class InvalidAnswerTest(GeneratorTestCase):
         answer is refused instead.
         """
         self.refuse(self.answer(subject=None, body="```\n```"),
-                    "answer carries no body outside its markup")
+                    "The response body is empty after the surrounding "
+                    "markup is removed.")
 
     def test_refuses_an_object_buried_in_prose(self):
         """
@@ -505,7 +515,8 @@ class InvalidAnswerTest(GeneratorTestCase):
         reading past the explanation would hide that.
         """
         self.refuse("Here is the reply:\n{0}\nHope it helps.".format(
-            self.answer(body=REPLY)), "answer is not readable as JSON")
+            self.answer(body=REPLY)),
+            "The response could not be parsed as JSON.")
 
     def test_refuses_a_fenced_object_under_json_object_mode(self):
         """
@@ -517,7 +528,7 @@ class InvalidAnswerTest(GeneratorTestCase):
         the operator can fix.
         """
         fenced = "```json\n{0}\n```".format(self.answer(body=REPLY))
-        self.refuse(fenced, "answer is not readable as JSON",
+        self.refuse(fenced, "The response could not be parsed as JSON.",
                     generation_response_mode="json-object")
 
     def test_an_upstream_failure_passes_through(self):

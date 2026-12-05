@@ -141,10 +141,12 @@ def _payload(content: str, response_mode: str) -> Dict[str, Any]:
     except (ValueError, RecursionError):
         # The answer itself, and the parser's own message, stay out of
         # the diagnostic: what is useful is that it was not JSON.
-        raise InvalidResponseError("answer is not readable as JSON") from None
+        raise InvalidResponseError(
+            "The response could not be parsed as JSON.") from None
 
     if not isinstance(payload, dict):
-        raise InvalidResponseError("answer is JSON but not an object")
+        raise InvalidResponseError(
+            "The response contains valid JSON but is not a JSON object.")
     return payload
 
 
@@ -152,7 +154,8 @@ def _body(payload: Dict[str, Any]) -> str:
     """ Return the reply body the answer carries, or refuse the answer. """
     body = payload.get("body")
     if not isinstance(body, str) or not body.strip():
-        raise InvalidResponseError("answer has no usable body")
+        raise InvalidResponseError(
+            "The response does not contain a usable body.")
     return body
 
 
@@ -170,7 +173,8 @@ def _subject(payload: Dict[str, Any]) -> Optional[str]:
     if subject is None:
         return None
     if not isinstance(subject, str):
-        raise InvalidResponseError("answer subject is not a string or null")
+        raise InvalidResponseError(
+            "The subject field in the response must be a string or null.")
     return subject
 
 
@@ -240,7 +244,8 @@ def generate_reply(message: str, direction: str, config: Config,
     # of the screen and tells the person nothing to do about it.
     if not body:
         raise InvalidResponseError(
-            "answer carries no body outside its markup")
+            "The response body is empty after the surrounding markup is "
+            "removed.")
 
     return ReplyDraft(
         body=body,
