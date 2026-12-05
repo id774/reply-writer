@@ -31,7 +31,7 @@ which is how a variant is tried without touching the one that is installed.
 
 Both files are required. One that is missing, unreadable for another reason, not
 valid UTF-8, empty or blank, or breaking the placeholder contract below, stops
-the generation before a request is spent, and the code ships no built-in text to
+the generation before a request is made, and the code ships no built-in text to
 fall back to: a reply written by a fallback prompt would be indistinguishable
 from one written by the intended prompt. A prompt file that is not valid UTF-8
 is refused explicitly rather than decoded with replacement characters that would
@@ -54,7 +54,7 @@ and before it is substituted — the same for the shipped prompts and for a set
 selected through `PROMPT_DIR`. A `user.md` that omits `{{message}}` or
 `{{direction}}`, carries either one more than once, or carries any other
 `{{...}}` form is malformed. So is a `system.md` carrying any `{{...}}` form.
-A malformed set is refused before a generation request is spent.
+A malformed set is refused before a generation request is made.
 
 After the source passes that check, the prompt layer chooses one
 request-specific boundary identifier. The identifier is regenerated if it
@@ -168,7 +168,7 @@ answering is misconfigured, and cutting the object out would hide that for as
 long as the explanation stayed harmless.
 
 Neither mode falls back to the other. A configured mode that the endpoint does
-not support is an error, because retrying under the other one would spend a
+not support is an error, because retrying under the other one would make a
 second request the person never asked for and leave no record of which mode the
 reply came from.
 

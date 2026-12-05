@@ -176,7 +176,7 @@ class OpenAICompatibleProvider:
         # prompt-json leaves the contract to the prompt, for a model or
         # an endpoint that rejects the parameter. Neither mode is tried
         # after the other: a configured mode that is unavailable is an
-        # error, and retrying with the other would spend a second
+        # error, and retrying with the other would make a second
         # request the person never asked for. The else branch is not
         # reachable through load_config(), which already refuses any
         # other value. It guards a Config built by hand from being read

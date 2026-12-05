@@ -29,7 +29,7 @@
 #  Test Cases:
 #    - Load the documented defaults for every setting that has one.
 #    - Default the port to 8091.
-#    - Spend one request unless GENERATION_MAX_RETRIES says otherwise.
+#    - Make one request unless GENERATION_MAX_RETRIES says otherwise.
 #    - Treat a blank or whitespace-only value as unset.
 #    - Send no temperature unless GENERATION_TEMPERATURE is set.
 #    - Default the output-token request parameter to max_tokens.

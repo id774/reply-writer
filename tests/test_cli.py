@@ -8,7 +8,7 @@
 #  This test suite covers the command line. It pins the exit codes, the
 #  reading of the message and the direction from a file or from
 #  standard input, the overrides that name the setting they replace,
-#  and the refusals that happen before a request is spent. Standard
+#  and the refusals that happen before a request is made. Standard
 #  input can be assigned to only one of the message and the direction
 #  in a single invocation. Asking for both is refused.
 #
@@ -61,7 +61,7 @@
 #      without its raw message or the file's path.
 #    - Exit 1 on an empty message, and on an upstream failure.
 #    - Exit 1 on a message or a direction file that is not valid UTF-8,
-#      without a traceback and without a request being spent.
+#      without a traceback and without a request being made.
 #    - Exit 1 on an unexpected exception, without its own message or a
 #      traceback escaping, logging its class and stack frames once.
 #    - Log the diagnostic of a ReplyWriterError exactly once.
@@ -206,7 +206,7 @@ class InterfaceTest(CliTestCase):
         self.assertIn(__version__, out.getvalue())
 
     def test_help_exits_zero(self):
-        """ Answer --help to a user who asked for it. """
+        """ Display help when the user requests it. """
         out = io.StringIO()
         with mock.patch("sys.stdout", out):
             with self.assertRaises(SystemExit) as exit_status:
@@ -392,7 +392,7 @@ class OverrideTest(CliTestCase):
         A valid GENERATION_MODEL is configured, but an explicit blank
         override is not the same thing as leaving the option out: it
         unsets the model, and the command is refused before a request
-        is spent, exactly as a missing GENERATION_MODEL would be.
+        is made, exactly as a missing GENERATION_MODEL would be.
         """
         for value in ("", "   "):
             status = self.run_cli(["generate", "--message",
@@ -424,7 +424,7 @@ class OverrideTest(CliTestCase):
         self.assertEqual(config.prompt_dir, "prompts")
 
     def test_refuses_a_timeout_that_is_not_positive(self):
-        """ Refuse it here too, before a request is spent. """
+        """ Refuse it here too, before a request is made. """
         status = self.run_cli(["generate", "--message", self.message_file,
                                "--timeout", "0"])
         self.assertEqual(status, 1)
@@ -452,7 +452,7 @@ class FailureTest(CliTestCase):
     """ Cover the exit codes of the failures the command reports. """
 
     def test_refuses_a_configuration_that_cannot_address_an_endpoint(self):
-        """ Report the setting at fault and spend no request. """
+        """ Report the setting at fault without making a request. """
         status = self.run_cli(["generate", "--message", self.message_file],
                               settings={"GENERATION_BASE_URL": ""})
         self.assertEqual(status, 1)
@@ -515,7 +515,7 @@ class FailureTest(CliTestCase):
         Refuse a message file that is not valid UTF-8, without a traceback.
 
         The file is read before the generation core is reached, so an
-        invalid byte in it must not spend a request or leak as a
+        invalid byte in it must not result in a request or a
         traceback: it is reported the same sanitized way an unreadable
         file is.
         """

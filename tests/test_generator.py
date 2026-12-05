@@ -6,7 +6,7 @@
 #
 #  Description:
 #  This test suite covers the generation core: the refusals it makes
-#  before a request is spent, the one request it spends, and the
+#  before a request is made, the one request it makes, and the
 #  reading of the structured answer that comes back.
 #
 #  No request is made. The provider is replaced by a stub that records
@@ -33,14 +33,15 @@
 #      python -m unittest tests.test_generator
 #
 #  Test Cases:
-#    - Refuse an empty message before a request is spent.
+#    - Refuse an empty message before a request is made.
 #    - Refuse a message longer than MAX_INPUT_CHARS.
 #    - Refuse a direction longer than MAX_POLICY_CHARS.
-#    - Refuse a user prompt breaking the placeholder contract, unspent.
+#    - Refuse a user prompt breaking the placeholder contract without
+#      making a request.
 #    - Accept a message with no direction.
 #    - Carry the direction through to the prompt layer.
-#    - Spend exactly one request for one generation.
-#    - Spend exactly one request when a local boundary retry is needed.
+#    - Make exactly one request for one generation.
+#    - Make exactly one request when a local boundary retry is needed.
 #    - Carry the request id down to the provider.
 #    - Read a reply that carries a subject.
 #    - Read a reply that carries none, from null and from an absent field.
@@ -181,7 +182,7 @@ class GeneratorTestCase(unittest.TestCase):
 
 
 class InputValidationTest(GeneratorTestCase):
-    """ Cover the refusals made before a request is spent. """
+    """ Cover the refusals made before a request is sent. """
 
     def test_refuses_an_empty_message(self):
         """ Refuse an empty message without calling the provider. """
@@ -304,7 +305,7 @@ class GenerationTest(GeneratorTestCase):
             ))
 
     def test_spends_one_request(self):
-        """ Spend exactly one request for one generation. """
+        """ Make exactly one request for one generation. """
         self.generate()
         self.assertEqual(len(self.provider.calls), 1)
 
@@ -351,7 +352,7 @@ class GenerationTest(GeneratorTestCase):
         A boundary identifier that collides with the input is
         discarded and replaced locally, before the provider is ever
         called. That local retry must not turn into a second provider
-        request: one generation still spends exactly one.
+        request: one generation still makes exactly one request.
         """
         message = "message " + COLLIDING_BOUNDARY_ID
         with mock.patch(
