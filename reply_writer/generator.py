@@ -151,7 +151,7 @@ def _payload(content: str, response_mode: str) -> Dict[str, Any]:
 
 
 def _body(payload: Dict[str, Any]) -> str:
-    """ Return the reply body the answer carries, or refuse the answer. """
+    """ Return the reply body from the response, or reject the response. """
     body = payload.get("body")
     if not isinstance(body, str) or not body.strip():
         raise InvalidResponseError(
@@ -161,7 +161,7 @@ def _body(payload: Dict[str, Any]) -> str:
 
 def _subject(payload: Dict[str, Any]) -> Optional[str]:
     """
-    Return the subject the answer carries, where it carries one.
+    Return the subject from the response if one is present.
 
     A medium without a subject is the ordinary case here, so null and
     an absent field both mean the reply has none. A value that is

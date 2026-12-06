@@ -11,17 +11,16 @@
 #  base runs unchanged on a workstation and on a server behind Apache.
 #
 #  The settings are provider neutral. Using the openai package as a
-#  client and talking to OpenAI the company are two different things,
-#  so nothing here treats any service as the endpoint a blank setting
-#  falls back to: the backend, the token, the base URL and the model
-#  are required and have no defaults. A private message that leaves for
-#  an endpoint nobody named is worse than a process that refuses to
-#  start.
+#  client does not imply using the OpenAI service. No service is selected
+#  by default when the endpoint setting is blank. The backend, the token,
+#  the base URL and the model are required and have no defaults. Failing
+#  to start is preferable to sending a private message to an endpoint
+#  that was not explicitly configured.
 #
 #  The module exposes the dataclass Config, load_config() which builds
 #  a Config from os.environ, and validate_generation_config() which
-#  refuses a configuration that cannot address an endpoint. The split
-#  exists so that 'cli.py --version' and the test suite run without a
+#  rejects a configuration without valid settings for an API endpoint.
+#  The split exists so that 'cli.py --version' and the test suite run without a
 #  token, while every path that reaches the API passes the second
 #  stage. Nothing here performs network access or touches the file
 #  system beyond reading .env. The API token never reaches __repr__.
@@ -52,8 +51,8 @@
 #      Model used for generation. Required. No default is shipped,
 #      because the available models differ per endpoint.
 #  - GENERATION_RESPONSE_MODE
-#      How a structured answer is asked for: 'json-object' sends
-#      response_format, 'prompt-json' asks in the prompt alone.
+#      Select how to request a structured response. 'json-object' sends
+#      response_format, and 'prompt-json' requests it only in the prompt.
 #      Defaults to prompt-json.
 #  - GENERATION_TIMEOUT
 #      HTTP timeout, in seconds, handed to the SDK client. Defaults to
@@ -118,16 +117,16 @@ try:
 except ImportError:
     load_dotenv = None
 
-# Wire protocols this version can speak. A backend is added by writing
-# a provider module and naming it here and in reply_writer/providers.
+# This version supports the following wire protocols. To add a backend,
+# write a provider module and name it here and in reply_writer/providers.
 GENERATION_BACKENDS = ("openai-compatible",)
 
-# How a structured answer is asked for. There is no 'auto': deciding
-# between the two by trying one and retrying with the other turns one
-# generation into two requests, and hides which of them was used.
+# These modes determine how to request a structured response. There is no
+# 'auto' mode because trying one mode and retrying with the other would
+# turn one generation into two requests and obscure which mode was used.
 RESPONSE_MODES = ("json-object", "prompt-json")
 
-# Request field GENERATION_OUTPUT_TOKEN_PARAMETER may name to carry
+# GENERATION_OUTPUT_TOKEN_PARAMETER selects the request field that carries
 # MAX_OUTPUT_TOKENS. There is no 'auto': the field is a wire-compatibility
 # choice, not a capability the code infers from a model or an endpoint.
 OUTPUT_TOKEN_PARAMETERS = ("max_tokens", "max_completion_tokens")
