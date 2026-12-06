@@ -33,24 +33,24 @@
 #  - --message FILE
 #      File holding the received message. '-' reads standard input.
 #      Required. The message is read from a file rather than from an
-#      argument because a command line is readable by every user of the
-#      host through ps, and private correspondence has no business
-#      there. '-' cannot be given to both --message and --direction at
-#      once: there is one standard input stream to read.
+#      argument because every user of the host can read the command line
+#      through ps. Private correspondence must not be exposed this way.
+#      '-' cannot be given to both --message and --direction at once
+#      because there is only one standard input stream.
 #  - --direction FILE
 #      File holding the direction for this reply. Optional, for the
-#      same reason. Leaving it out is an ordinary case. '-' reads
-#      standard input, but not together with --message -.
+#      same reason. It is normal to omit this option. '-' reads standard
+#      input, but not together with --message -.
 #  - --model NAME / --prompt-dir DIR / --timeout SECONDS
 #      Override GENERATION_MODEL, PROMPT_DIR and GENERATION_TIMEOUT for
-#      this invocation, each held to the normalization and validation
-#      the setting follows when it comes from the environment: a blank
+#      this invocation. Each override follows the same normalization and
+#      validation rules as the corresponding environment variable: a blank
 #      or whitespace-only --model is unset, so a required GENERATION_MODEL
 #      that was missing stays missing. A blank or whitespace-only
 #      --prompt-dir is unset, so PROMPT_DIR falls back to its default.
 #      --timeout must be a finite number greater than zero. The API
 #      token and the base URL have no option on purpose: the token is a
-#      secret, and the endpoint is a decision of the deployment.
+#      secret, and the endpoint is configured during deployment.
 #  - --json
 #      Print the draft as JSON instead of as text.
 #
@@ -58,7 +58,7 @@
 #  - 0: The draft was generated and printed. Also what -h and -v
 #       return.
 #  - 1: The command failed: a setting or an option was refused, the
-#       generation settings cannot address an endpoint, the message
+#       generation settings are invalid, the message
 #       could not be read or was empty, the endpoint did not return
 #       a usable draft, or the draft could not be printed.
 #  - 2: The command line was rejected by argparse, for example an

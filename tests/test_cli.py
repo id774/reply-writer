@@ -56,7 +56,7 @@
 #    - Fall back a blank or whitespace-only --prompt-dir to the default.
 #    - Refuse a timeout that is not positive, before a request.
 #    - Refuse a timeout that is not finite, before a request.
-#    - Refuse a configuration that cannot address an endpoint, exiting 1.
+#    - Reject an invalid generation configuration with exit code 1.
 #    - Exit 1 on an unreadable message file, logging the exception class
 #      without its raw message or the file's path.
 #    - Exit 1 on an empty message, and on an upstream failure.

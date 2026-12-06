@@ -107,7 +107,7 @@ class ConfigureLoggingTest(unittest.TestCase):
         self.assertEqual(logging.getLogger().level, logging.WARNING)
 
     def test_reads_an_unknown_level_as_info(self):
-        """ Refuse no run over a misspelled level. """
+        """ Allow execution even when the log level is misspelled. """
         configure_logging("VERBOSE")
         self.assertEqual(logging.getLogger().level, logging.INFO)
 
