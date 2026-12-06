@@ -84,9 +84,9 @@ read it once more and send it yourself
   itself.
 - Fall back to a second generation endpoint when the first one fails.
 
-Checking the final text and sending it stay with the person. Section 13 of the
-requirements states the boundary, and section 33 lists what the initial version
-leaves out.
+The user remains responsible for reviewing and sending the final text. Section
+13 of the requirements states the boundary, and section 33 lists what the
+initial version leaves out.
 
 ## Requirements
 
