@@ -238,7 +238,7 @@ def main() -> int:
         # layer below raises with a sanitized diagnostic instead of
         # logging and re-raising, so a single failure produces a
         # single log line. Falling back to user_message covers the
-        # errors that carry no diagnostic of their own.
+        # errors without additional diagnostic information.
         detail = error.diagnostic or error.user_message
         logger.error("%s: %s", type(error).__name__, detail)
         return 1

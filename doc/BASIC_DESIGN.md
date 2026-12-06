@@ -533,7 +533,7 @@ The settings live in the environment. At a minimum:
 | `GENERATION_API_TOKEN` | the API credential |
 | `GENERATION_BASE_URL` | the API endpoint |
 | `GENERATION_MODEL` | the model used |
-| `GENERATION_RESPONSE_MODE` | how a structured answer is asked for |
+| `GENERATION_RESPONSE_MODE` | how to request a structured response |
 | `GENERATION_TIMEOUT` | the HTTP timeout of the SDK client, applied to each connect, read, write and pool wait, not a limit on the whole call |
 | `GENERATION_MAX_RETRIES` | how many times a call is retried |
 | `GENERATION_TEMPERATURE` | an optional temperature |
