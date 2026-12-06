@@ -62,11 +62,12 @@ read it once more and send it yourself
   answer to give, what to mention, what to leave alone.
 - Produces a natural Japanese reply through a generation API named by the
   configuration.
-- Carries a subject where the medium has one, and leaves the field off the
-  screen entirely where it does not.
+- Includes a subject when the selected medium supports one and hides the subject
+  field otherwise.
 - Shows the draft so that it can be copied as it stands, with no remark or
   annotation from the model mixed into it.
-- Invents no fact that the message and the direction did not carry.
+- Does not invent facts absent from the original message and the provided
+  instructions.
 - Keeps what is entered and what is generated out of storage and out of the
   logs.
 - Offers the same generation from a command line, for adjusting the prompts and
@@ -138,13 +139,13 @@ Every setting is read from the environment, or from a `.env` file beside the
 application. None of them appears on a screen: they belong to whoever runs the
 system.
 
-| Variable | Required | Default | What it decides |
+| Variable | Required | Default | Description |
 | --- | :---: | --- | --- |
 | `GENERATION_BACKEND` | yes | — | How the endpoint is spoken to. `openai-compatible` is the only accepted value. |
 | `GENERATION_API_TOKEN` | yes | — | The credential of the endpoint. |
 | `GENERATION_BASE_URL` | yes | — | The endpoint, https only, with the version path and without the resource name. |
 | `GENERATION_MODEL` | yes | — | The model used for generation. |
-| `GENERATION_RESPONSE_MODE` | no | `prompt-json` | How a structured answer is asked for: `prompt-json` or `json-object`. |
+| `GENERATION_RESPONSE_MODE` | no | `prompt-json` | How to request a structured response: `prompt-json` or `json-object`. |
 | `GENERATION_TIMEOUT` | no | `120` | The SDK's HTTP timeout in seconds, applied to each connect, write, read and pool wait. It is not a limit on the whole request. |
 | `GENERATION_MAX_RETRIES` | no | `0` | Retries left to the SDK. |
 | `GENERATION_TEMPERATURE` | no | unset | Sent only when set. |
@@ -231,13 +232,13 @@ Retries and their backoff add to how long one action can take, and no simple
 worst case can be computed from the timeout.
 
 A failure is never a reason to try somewhere else. An unreachable host, a
-timeout, a rejected credential, a rate limit, a failure of the API itself and an
-unreadable answer are all reported on the route that was configured. For one
-generation, exactly one API receives what was entered. A redirect from the
-endpoint is not followed either, to the same host or to another: a 301, 302,
-303, 307 or 308 answer is reported as an error from the API, and nothing entered
-is sent on to the address it names. An endpoint that only works through a
-redirect has to be configured at its final address.
+timeout, a rejected credential, a rate limit, a failure of the API itself and a
+response that cannot be parsed are all reported on the route that was
+configured. For one generation, exactly one API receives what was entered. A
+redirect from the endpoint is not followed either, to the same host or to
+another: an HTTP 301, 302, 303, 307 or 308 response is reported as an error from
+the API, and nothing entered is sent on to the address it names. An endpoint
+that only works through a redirect has to be configured at its final address.
 
 ### Asking for JSON
 
@@ -306,7 +307,7 @@ limit on the whole encoded request, not on the message field alone.
 message after parsing, and it applies to both the Web UI and the CLI. The CLI
 has no HTTP request-body limit.
 
-The input screen carries the message field, the optional direction field, and
+The input screen contains the message field, the optional direction field, and
 the generate button. The direction is marked optional and may be left empty,
 which is the ordinary case. Where the browser runs the page's script, the
 message and direction fields show a running character count, and so do the same
@@ -394,13 +395,13 @@ that the generation API received no data: a generation request may already have
 reached the configured endpoint. For an oversized Web request rejected before
 form parsing, the error page cannot restore the original input.
 
-The log carries the other half: the application's request id, the backend, the
-endpoint host, the configured model, a validated HTTP status, `stop` or `other`
-for an accepted finish reason, bounded nonnegative integer token counts, whether
-an upstream request id was present, the elapsed seconds beside the timeout, and
-the class of an error. Raw upstream string metadata is never logged. A person
-reporting a fault quotes the application's request id, and the log is read at
-that id.
+The log provides additional diagnostic information: the application's request
+id, the backend, the endpoint host, the configured model, a validated HTTP
+status, `stop` or `other` for an accepted finish reason, bounded nonnegative
+integer token counts, whether an upstream request id was present, the elapsed
+seconds beside the timeout, and the class of an error. Raw upstream string
+metadata is never logged. A person reporting a fault quotes the application's
+request id, and the log is read at that id.
 
 What the log never carries, at any level, is the received message, the
 direction, the assembled prompts, the generated reply, the body of the API
