@@ -67,7 +67,7 @@
 #      Retries left to the SDK. Defaults to 0, so that one action by
 #      the person costs one request.
 #  - GENERATION_TEMPERATURE
-#      Sent only when set, so that a model refusing the parameter runs.
+#      Sent only when set, so that models that reject this parameter can be used.
 #  - GENERATION_OUTPUT_TOKEN_PARAMETER
 #      Request field that carries MAX_OUTPUT_TOKENS. Accepted values
 #      are 'max_tokens' and 'max_completion_tokens'. Defaults to

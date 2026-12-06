@@ -56,12 +56,12 @@
 #      host or another, without a second request and without the Location.
 #    - Keep a 3xx from being retried into a success, even when it carries
 #      an x-should-retry header and retries are enabled.
-#    - Normalize a well formed answer, including the usage counters.
+#    - Normalize a well-formed response, including the usage counters.
 #    - Measure how long the one request took.
 #    - Accept an answer that carries no usage.
 #    - Fall back to the configured model name when the answer names none.
 #    - Refuse an answer without a choice.
-#    - Refuse an empty content, and a content that is not a string.
+#    - Reject empty content and content that is not a string.
 #    - Refuse an answer cut off by the output limit.
 #    - Refuse an answer with a missing, blank or non-string finish reason.
 #    - Accept and preserve an unknown but non-empty finish reason, rather
