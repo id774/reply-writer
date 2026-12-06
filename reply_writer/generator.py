@@ -10,7 +10,7 @@
 #  of the answer, validates it and returns a ReplyDraft. It knows
 #  nothing about HTTP, Flask, the SDK, the token or the base URL: the
 #  transport lives in reply_writer/providers/ and the web layer above
-#  it, which is what lets cli.py and app.py be the same generation.
+#  it, allowing cli.py and app.py to use the same generation logic.
 #
 #  The answer is requested as JSON so that the subject and the body
 #  arrive as separate fields. Guessing that the first line of a piece
