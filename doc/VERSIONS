@@ -1,6 +1,11 @@
 reply-writer Repository Version History
 =======================================
 
+v1.0.4 (Release Date: TBD)
+--------------------------
+- Improve English in documentation, source comments, and diagnostic messages,
+  and clarify repository maintenance policies.
+
 v1.0.3 (2026-11-24)
 -------------------
 - Clarify policy governance, pull request scope and automated agent workflows.
