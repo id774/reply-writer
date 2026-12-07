@@ -370,7 +370,7 @@ def _validate_base_url(url: str) -> None:
             "GENERATION_BASE_URL must not carry a query or a fragment.")
     if parts.path.rstrip("/").endswith(RESOURCE_SUFFIX):
         raise ConfigError(
-            "GENERATION_BASE_URL must not end with {0}; the SDK appends "
+            "GENERATION_BASE_URL must not end with {0}. The SDK appends "
             "the resource path itself.".format(RESOURCE_SUFFIX))
 
 
